@@ -31,10 +31,35 @@ const orderSchema = new mongoose.Schema(
 			required: true,
 			min: 0,
 		},
-		stripeSessionId: {
+		status:{
 			type: String,
-			unique: true,
+			enum: ["processing", "accepted", "rejected"],
+			default: "processing",
 		},
+		contact:{
+			name: {
+				type: String, 
+				required: true
+			},
+			email: {
+				type: String, 
+				required: true
+			},
+			phone: {
+				type: String, 
+				required: true},
+		},
+		delivery: {
+			city: {
+				type: String,
+				required: true
+			},
+			address: {
+				type: String,
+				required: true
+			},
+			comment: String,
+		}
 	},
 	{ timestamps: true }
 );

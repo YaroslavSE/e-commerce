@@ -2,47 +2,43 @@ import { motion } from "framer-motion";
 import { useCartStore } from "../stores/useCartStore";
 import { Link } from "react-router-dom";
 import { MoveRight } from "lucide-react";
-import { loadStripe } from "@stripe/stripe-js";
 import axios from "../lib/axios";
-
-const stripePromise = loadStripe(
-	"pk_test_51SjLkXFWCqLsEWtbcgVZH1Jd8Y0FOAlSHU5wUKVd4sCFmdz6nXkGUm4ZT69HKO4sDFngukHMph0KWDhzuIrqURS700l5t1jpzs"
-);
+import { useState } from "react";
 
 const OrderSummary = () => {
-	const { total, subtotal, coupon, isCouponApplied, cart } = useCartStore();
+	const { total, subtotal, coupon, isCouponApplied, cart, clearCart } = useCartStore();
 
-	const savings = subtotal - total;
-	const formattedSubtotal = subtotal.toFixed(2);
-	const formattedTotal = total.toFixed(2);
-	const formattedSavings = savings.toFixed(2);
+	const [contact, setContact] = useState({
+		name: "",
+		email: "",
+		phone: "",
+	});
 
-	const handlePayment = async () => {
+	const [delivery, setDelivery] = useState({
+		city: "",
+		address: "",
+		comment: "",
+	});
+
+	const handleChange = (setter) => (e) => {
+		setter(prev => ({ ...prev, [e.target.name]: e.target.value }));
+	};
+
+	const handleCheckout = async () => {
 		try {
-		await axios.delete("/cart"); // если proxy или baseURL настроен
+			await axios.post("/payments/", {
+				products: cart,
+				couponCode: coupon ? coupon.code : null,
+				contact,
+				delivery,
+			});
 
-		// если корзина хранится в стейте
-		useCartStore.getState().clearCart();
-
-		// либо просто перезагрузить страницу
-		 //window.location.reload();
-	} catch (error) {
-		console.error("Ошибка при оформлении заказа:", error);
-	}
-		/*const stripe = await stripePromise;
-		const res = await axios.post("/payments/create-checkout-session", {
-			products: cart,
-			couponCode: coupon ? coupon.code : null,
-		});
-
-		const session = res.data;
-		const result = await stripe.redirectToCheckout({
-			sessionId: session.id,
-		});
-
-		if (result.error) {
-			console.error("Error:", result.error);
-		}*/
+			clearCart();
+			alert("Order placed successfully!");
+		} catch (error) {
+			console.error("Order error:", error.message);
+			alert("Failed to place order");
+		}
 	};
 
 	return (
@@ -54,53 +50,85 @@ const OrderSummary = () => {
 		>
 			<p className='text-xl font-semibold text-emerald-400'>Order summary</p>
 
-			<div className='space-y-4'>
-				<div className='space-y-2'>
-					<dl className='flex items-center justify-between gap-4'>
-						<dt className='text-base font-normal text-gray-300'>Original price</dt>
-						<dd className='text-base font-medium text-white'>${formattedSubtotal}</dd>
-					</dl>
+			{/* CONTACT FORM */}
+			<div className='space-y-3'>
+				<input
+					name='name'
+					placeholder='Full name'
+					value={contact.name}
+					onChange={handleChange(setContact)}
+					className='w-full rounded bg-gray-700 p-2 text-white'
+				/>
+				<input
+					name='email'
+					type='email'
+					placeholder='Email'
+					value={contact.email}
+					onChange={handleChange(setContact)}
+					className='w-full rounded bg-gray-700 p-2 text-white'
+				/>
+				<input
+					name='phone'
+					placeholder='Phone'
+					value={contact.phone}
+					onChange={handleChange(setContact)}
+					className='w-full rounded bg-gray-700 p-2 text-white'
+				/>
+			</div>
 
-					{savings > 0 && (
-						<dl className='flex items-center justify-between gap-4'>
-							<dt className='text-base font-normal text-gray-300'>Savings</dt>
-							<dd className='text-base font-medium text-emerald-400'>-${formattedSavings}</dd>
-						</dl>
-					)}
+			{/* DELIVERY FORM */}
+			<div className='space-y-3'>
+				<input
+					name='city'
+					placeholder='City'
+					value={delivery.city}
+					onChange={handleChange(setDelivery)}
+					className='w-full rounded bg-gray-700 p-2 text-white'
+				/>
+				<input
+					name='address'
+					placeholder='Address'
+					value={delivery.address}
+					onChange={handleChange(setDelivery)}
+					className='w-full rounded bg-gray-700 p-2 text-white'
+				/>
+				<textarea
+					name='comment'
+					placeholder='Comment'
+					value={delivery.comment}
+					onChange={handleChange(setDelivery)}
+					className='w-full rounded bg-gray-700 p-2 text-white'
+				/>
+			</div>
 
-					{coupon && isCouponApplied && (
-						<dl className='flex items-center justify-between gap-4'>
-							<dt className='text-base font-normal text-gray-300'>Coupon ({coupon.code})</dt>
-							<dd className='text-base font-medium text-emerald-400'>-{coupon.discountPercentage}%</dd>
-						</dl>
-					)}
-					<dl className='flex items-center justify-between gap-4 border-t border-gray-600 pt-2'>
-						<dt className='text-base font-bold text-white'>Total</dt>
-						<dd className='text-base font-bold text-emerald-400'>${formattedTotal}</dd>
-					</dl>
-				</div>
+			{/* TOTAL */}
+			<div className='space-y-2'>
+				<dl className='flex justify-between'>
+					<dt className='text-gray-300'>Subtotal</dt>
+					<dd className='text-white'>${subtotal.toFixed(2)}</dd>
+				</dl>
+				<dl className='flex justify-between font-bold'>
+					<dt>Total</dt>
+					<dd className='text-emerald-400'>${total.toFixed(2)}</dd>
+				</dl>
+			</div>
 
-				<motion.button
-					className='flex w-full items-center justify-center rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-300'
-					whileHover={{ scale: 1.05 }}
-					whileTap={{ scale: 0.95 }}
-					onClick={handlePayment}
-				>
-					Proceed to Checkout
-				</motion.button>
+			<motion.button
+				className='w-full rounded-lg bg-emerald-600 py-2 text-white'
+				whileHover={{ scale: 1.05 }}
+				whileTap={{ scale: 0.95 }}
+				onClick={handleCheckout}
+			>
+				Place order
+			</motion.button>
 
-				<div className='flex items-center justify-center gap-2'>
-					<span className='text-sm font-normal text-gray-400'>or</span>
-					<Link
-						to='/'
-						className='inline-flex items-center gap-2 text-sm font-medium text-emerald-400 underline hover:text-emerald-300 hover:no-underline'
-					>
-						Continue Shopping
-						<MoveRight size={16} />
-					</Link>
-				</div>
+			<div className='flex justify-center gap-2 text-sm'>
+				<Link to='/' className='text-emerald-400 underline inline-flex items-center gap-1'>
+					Continue shopping <MoveRight size={16} />
+				</Link>
 			</div>
 		</motion.div>
 	);
 };
+
 export default OrderSummary;

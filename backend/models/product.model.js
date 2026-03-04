@@ -27,6 +27,19 @@ const productSchema = new mongoose.Schema(
 			type: Boolean,
 			default: false,
 		},
+		stock: {
+        type: Number,
+        required: true,
+        min: 0,
+    	},
+		averageRating: {
+        type: Number,
+        default: 0,
+    	},
+    	reviewsCount: {
+        type: Number,
+        default: 0,
+    	},
 	},
 	{ timestamps: true }
 );

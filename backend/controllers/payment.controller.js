@@ -3,27 +3,27 @@ import Order from "../models/order.model.js";
 import User from "../models/user.model.js";
 
 export const updateOrderStatus = async (req, res) => {
-	const {status} = req.body;
+	const { status } = req.body;
 
-	if(!["processing", "accepted", "rejected"].includes(status)){
-		return res.status(400).json({message: "Invalid status value"});
+	if (!["processing", "accepted", "rejected"].includes(status)) {
+		return res.status(400).json({ message: "Invalid status value" });
 	}
 
 	const order = await Order.findByIdAndUpdate(
 		req.params.id,
-		{status},
-		{new: true}
+		{ status },
+		{ new: true }
 	)
 
 	res.json(order);
 }
 
 export const createOrder = async (req, res) => {
-	try{
-		const {products, couponCode, contact, delivery} = req.body;
+	try {
+		const { products, couponCode, contact, delivery, paymentMethod } = req.body;
 
-		if(!products || !products.length){
-			return  res.status(400).json({message: "No products in the order"});
+		if (!products || !products.length) {
+			return res.status(400).json({ message: "No products in the order" });
 		}
 
 		let totalAmount = 0;
@@ -39,14 +39,14 @@ export const createOrder = async (req, res) => {
 		});
 
 		let coupon = null;
-		if(couponCode){
+		if (couponCode) {
 			coupon = await Coupon.findOne({
-				code: CouponCode,
+				code: couponCode,
 				userId: req.user._id,
 				isActive: true,
 			});
 
-			if(coupon){
+			if (coupon) {
 				totalAmount -= (totalAmount * coupon.discountPercentage) / 100;
 				coupon.isActive = false;
 				await coupon.save();
@@ -58,8 +58,13 @@ export const createOrder = async (req, res) => {
 			products: orderProducts,
 			totalAmount,
 			status: "processing",
+			payment: {
+				method: paymentMethod,
+				status: paymentMethod === "card" ? "paid" : "pending",
+			},
 			contact,
 			delivery,
+
 		});
 
 		await User.findByIdAndUpdate(req.user._id, {
@@ -72,14 +77,14 @@ export const createOrder = async (req, res) => {
 
 		res.status(201).json(order);
 
-	} catch(error){
-		res.status(500).json({message: error.message});
+	} catch (error) {
+		res.status(500).json({ message: error.message });
 	}
 
 };
 
 export const getOrders = async (req, res) => {
-	const orders = await Order.find().populate("user", "name email").sort({createdAt: -1});
+	const orders = await Order.find().populate("user", "name email").sort({ createdAt: -1 });
 
 	res.json(
 		orders.map(order => ({
@@ -96,8 +101,8 @@ export const getOrderById = async (req, res) => {
 	const order = await Order.findById(req.params.id)
 		.populate("user", "name email")
 		.populate("products.product", "name price");
-	if(!order){
-		return res.status(404).json({message: "Order not found"});
+	if (!order) {
+		return res.status(404).json({ message: "Order not found" });
 	}
 	res.json(order);
 }

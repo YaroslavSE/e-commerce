@@ -5,12 +5,14 @@ import { motion } from "framer-motion";
 import OrderList from "../components/OrderList";
 import CreateProductForm from "../components/CreateProductForm";
 import ProductsList from "../components/ProductsList";
+import AnalyticsTab from "../components/AnalyticsTab";
 import { useProductStore } from "../stores/useProductStore";
 
 const tabs = [
 	{ id: "create", label: "Create Product", icon: PlusCircle },
 	{ id: "products", label: "Products", icon: ShoppingBasket },
 	{ id: "orders", label: "Orders", icon: BarChart },
+	{ id: "analytics", label: "Analytics", icon: BarChart },
 ];
 
 const AdminPage = () => {
@@ -52,6 +54,7 @@ const AdminPage = () => {
 				{activeTab === "create" && <CreateProductForm />}
 				{activeTab === "products" && <ProductsList />}
 				{activeTab === "orders" && <OrderList />}
+				{activeTab === "analytics" && <AnalyticsTab />}
 			</div>
 		</div>
 	);

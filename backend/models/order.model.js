@@ -33,9 +33,32 @@ const orderSchema = new mongoose.Schema(
 		},
 		status:{
 			type: String,
-			enum: ["processing", "accepted", "rejected"],
+			enum: ["processing", "accepted", "rejected", "shipped", "delivered"],
 			default: "processing",
 		},
+		statusHistory: [
+        {
+            status: String,
+            changedAt: {
+                type: Date,
+                default: Date.now,
+            },
+        },
+    	],
+
+		payment: {
+        	method: {
+            	type: String,
+            	enum: ["card", "cash_on_delivery"],
+            	required: true,
+        	},
+        	status: {
+            	type: String,
+            	enum: ["pending", "paid", "failed"],
+            	default: "pending",
+        	},
+    	},
+
 		contact:{
 			name: {
 				type: String, 
@@ -59,7 +82,11 @@ const orderSchema = new mongoose.Schema(
 				required: true
 			},
 			comment: String,
-		}
+		},
+		appliedCoupon: {
+        	type: mongoose.Schema.Types.ObjectId,
+        	ref: "Coupon",
+    	},
 	},
 	{ timestamps: true }
 );

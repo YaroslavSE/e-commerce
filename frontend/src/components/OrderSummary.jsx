@@ -20,6 +20,8 @@ const OrderSummary = () => {
 		comment: "",
 	});
 
+	const [paymentMethod, setPaymentMethod] = useState("cash_on_delivery");
+
 	const handleChange = (setter) => (e) => {
 		setter(prev => ({ ...prev, [e.target.name]: e.target.value }));
 	};
@@ -31,6 +33,7 @@ const OrderSummary = () => {
 				couponCode: coupon ? coupon.code : null,
 				contact,
 				delivery,
+				paymentMethod, 
 			});
 
 			clearCart();
@@ -99,6 +102,29 @@ const OrderSummary = () => {
 					onChange={handleChange(setDelivery)}
 					className='w-full rounded bg-gray-700 p-2 text-white'
 				/>
+			</div>
+			<div className="mb-4">
+				<p className="font-semibold mb-2">Payment method</p>
+
+				<label className="flex items-center gap-2">
+					<input
+						type="radio"
+						value="cash_on_delivery"
+						checked={paymentMethod === "cash_on_delivery"}
+						onChange={(e) => setPaymentMethod(e.target.value)}
+					/>
+					Cash on delivery
+				</label>
+
+				<label className="flex items-center gap-2 mt-2">
+					<input
+						type="radio"
+						value="card"
+						checked={paymentMethod === "card"}
+						onChange={(e) => setPaymentMethod(e.target.value)}
+					/>
+					Card
+				</label>
 			</div>
 
 			{/* TOTAL */}

@@ -143,6 +143,20 @@ export const toggleFeaturedProduct = async (req, res) => {
 	}
 };
 
+export const getProductById = async (req, res) => {
+	try {
+		const product = await Product.findById(req.params.id);
+
+		if (!product) {
+			return res.status(404).json({ message: "Product not found" });
+		}
+
+		res.json(product);
+	} catch (error) {
+		res.status(500).json({ message: error.message });
+	}
+};
+
 async function updateFeaturedProductsCache() {
 	try {
 		// The lean() method  is used to return plain JavaScript objects instead of full Mongoose documents. This can significantly improve performance

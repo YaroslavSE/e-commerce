@@ -2,8 +2,10 @@ import toast from "react-hot-toast";
 import { ShoppingCart } from "lucide-react";
 import { useUserStore } from "../stores/useUserStore";
 import { useCartStore } from "../stores/useCartStore";
+import { useNavigate } from "react-router-dom";
 
 const ProductCard = ({ product }) => {
+	const navigate = useNavigate();
 	const { user } = useUserStore();
 	const { addToCart } = useCartStore();
 	const handleAddToCart = () => {
@@ -18,7 +20,7 @@ const ProductCard = ({ product }) => {
 
 	return (
 		<div className='flex w-full relative flex-col overflow-hidden rounded-lg border border-gray-700 shadow-lg'>
-			<div className='relative mx-3 mt-3 flex h-60 overflow-hidden rounded-xl'>
+			<div className='relative mx-3 mt-3 flex h-60 overflow-hidden rounded-xl' onClick={() => navigate(`/product/${product._id}`)}>
 				<img className='object-cover w-full' src={product.image} alt='product image' />
 				<div className='absolute inset-0 bg-black bg-opacity-20' />
 			</div>

@@ -1,6 +1,7 @@
 import Coupon from "../models/coupon.model.js";
 import Order from "../models/order.model.js";
 import User from "../models/user.model.js";
+import Notification from "../models/notification.model.js";
 
 export const updateOrderStatus = async (req, res) => {
 	const { status } = req.body;
@@ -16,6 +17,13 @@ export const updateOrderStatus = async (req, res) => {
 	)
 
 	res.json(order);
+
+	await Notification.create({
+		recipient: order.user,
+		type: "order_status",
+		message: `Your order status changed to ${status}`,
+		relatedOrder: order._id,
+	});
 }
 
 export const createOrder = async (req, res) => {
@@ -66,6 +74,17 @@ export const createOrder = async (req, res) => {
 			delivery,
 
 		});
+
+		const adminUsers = await User.find({ role: "admin" });
+
+		for (const admin of adminUsers) {
+			await Notification.create({
+				recipient: admin._id,
+				type: "new_order",
+				message: `New order from ${req.user.name}`,
+				relatedOrder: order._id,
+			});
+		}
 
 		await User.findByIdAndUpdate(req.user._id, {
 			$set: { cartItems: [] },
